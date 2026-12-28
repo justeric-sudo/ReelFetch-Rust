@@ -1,0 +1,53 @@
+name: Windows x64
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Set up Rust and Windows SDK
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.94.0 --profile minimal
+          rustup override set 1.94.0
+          $rc = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\rc.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+          if (!$rc) { throw "Windows SDK not found" }
+          $rc.DirectoryName >> $env:GITHUB_PATH
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - run: ./tests/windows.ps1
+      - run: python scripts/package.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ReelFetch
+          path: dist/*.zip
+          if-no-files-found: error
+  release:
+    needs: test
+    if: github.event_name == 'push' && github.repository == 'justeric-sudo/ReelFetch-Rust' && github.event.head_commit.message == 'Release ReelFetch v0.9.7'
+    runs-on: windows-2022
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ReelFetch
+      - name: Publish tested archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $files = @('ReelFetch-0.9.7-Source.zip','ReelFetch-0.9.7-Windows-x64-Portable.zip')
+          $notes = @("Unsigned Windows x64 build. Includes both editions. Tools are installed separately. Weekly reminders are optional. Failed tool replacements roll back.","","SHA-256","")
+          foreach ($file in $files) { $notes += "    $((Get-FileHash $file).Hash)  $file" }
+          $notes | Set-Content notes.txt
+          gh release create v0.9.7 @files --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "ReelFetch 0.9.7" --notes-file notes.txt

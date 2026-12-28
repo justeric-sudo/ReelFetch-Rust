@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReelFetch-gui</title><link rel="icon" href="/icon.ico">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#528e8c;color:#101010;font:15px Tahoma,Arial,sans-serif;user-select:none;min-height:100vh;overflow:auto;background-image:linear-gradient(45deg,#0000000d 25%,transparent 25%,transparent 75%,#0000000d 75%),linear-gradient(45deg,#0000000d 25%,transparent 25%,transparent 75%,#0000000d 75%);background-position:0 0,2px 2px;background-size:4px 4px}
+button,input,select,textarea{font:inherit;color:inherit}button,select{cursor:pointer}button{font-weight:bold;border:1px solid #151515;border-radius:5px;background:#dedede;box-shadow:inset 2px 2px white,inset -2px -2px #858585,1px 1px #0005;padding:6px 17px;white-space:nowrap}button:active:not(:disabled),.pressed{background:#777;color:white;box-shadow:inset 2px 2px #333}button:disabled,select:disabled{color:#868686;cursor:default;text-shadow:1px 1px white}button:focus-visible{outline:2px solid #29499e;outline-offset:2px}
+nav{height:31px;display:flex;position:relative;z-index:5;align-items:center;padding:0 13px;background:#eee;border-bottom:1px solid black;box-shadow:inset 0 -2px #aaa,inset 0 1px white;gap:2px}
+.flat,nav button,.menu button,.desk{border:0;box-shadow:none;border-radius:0;background:none;padding:0}nav button{height:100%;padding:0 10px}nav button:hover,.chosen,.menu button:hover{background:#222482!important;color:white!important;box-shadow:none!important}.menu{position:fixed;z-index:9;background:#eee;box-shadow:2px 2px black,inset 1px 1px white,inset -1px -1px #999;border:1px solid black;padding:3px;min-width:185px}.menu button{display:block;width:100%;text-align:left;padding:5px 17px;font-weight:normal}
+[hidden]{display:none!important}.grow{flex:1;min-width:0}#clock{font-weight:bold;margin:0 6px}.desktop{display:flex;flex-direction:column;position:absolute;right:14px;top:57px;gap:23px;align-items:center;width:105px}.desk{display:flex;align-items:center;flex-direction:column;gap:6px;width:100%;font-size:14px}.desk span{background:#eee;padding:2px 4px}.desk:hover span,.desk:focus span{background:#202076;color:white}.desk:active{box-shadow:none!important;background:transparent!important}.icon{display:inline-block;vertical-align:middle;flex-shrink:0}.desk svg{width:45px;height:45px;filter:drop-shadow(2px 2px 0 #0005)}
+main{display:grid;place-items:center;min-height:calc(100vh - 31px);padding:28px 128px 38px 36px}
+.window,dialog{background:#ccc;border:1px solid #000;box-shadow:2px 2px #111,inset 1px 1px white,inset -1px -1px #777;padding:4px;border-radius:2px}.window{width:min(728px,100%);min-width:0;position:relative}.title{display:flex;align-items:center;height:25px;gap:6px;font-size:16px;font-weight:bold;cursor:move}.stripe{flex:1;height:17px;background:repeating-linear-gradient(#888 0 1px,#fff 1px 2px,#ccc 2px 3px)}.square{width:17px;height:17px;border-radius:0;border-color:#333;background:linear-gradient(135deg,#909090,#fff);box-shadow:1px 1px white,-1px -1px #888,inset 1px 1px #eee,inset -1px -1px #999;padding:0;position:relative}.square.zoom:before{content:"";position:absolute;inset:1px 5px 5px 1px;border:1px solid #333}.square.fold:before{content:"";position:absolute;inset:5px 1px;border-block:1px solid #333}
+#panel{border:1px solid #333;box-shadow:1px 1px #eee,-1px -1px #888;background:#dedede;margin:3px 1px 1px;padding:17px 20px 19px}.big{width:min(960px,100%)}.row{display:flex;align-items:center;gap:11px}.hdr{font-weight:bold;font-size:15px}.hdr svg{width:24px;height:24px}.sm{font-weight:normal;font-size:13px}.inset,textarea,input,pre{background:#fff;border:1px solid #222;box-shadow:1px 1px #fff,-1px -1px #888,inset 1px 1px #aaa;border-radius:0}
+textarea{display:block;resize:vertical;width:100%;height:66px;min-height:46px;padding:8px;font:15px/1.45 Arial,sans-serif;margin:9px 0 16px;user-select:text}textarea:focus,input:focus{outline:2px solid #6479bc;outline-offset:1px}
+.tabs{display:flex;align-items:end;padding-left:12px;gap:2px;position:relative;z-index:1}.tabs button{height:35px;background:#c3c3c3;display:flex;gap:8px;align-items:center;border-radius:8px 8px 0 0;box-shadow:inset 2px 2px #eee,inset -2px 0 #999;min-width:117px;justify-content:center}.tabs button.on{height:39px;background:#dedede;border-bottom-color:#dedede;box-shadow:inset 2px 2px white,inset -1px 0 #999}.tabs svg{width:22px;height:22px}.box{border:1px solid #555;box-shadow:inset 1px 1px white,1px 1px white;margin-top:-1px;padding:17px 16px 14px}.label{font-size:14px;font-weight:bold;display:block;margin-bottom:7px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.pick{display:block;position:relative}.pick:after{content:"";position:absolute;right:9px;top:14px;border:6px solid transparent;border-top:7px solid black;pointer-events:none}select{appearance:none;width:100%;height:34px;font-weight:bold;border:1px solid #111;box-shadow:inset 2px 2px #fff,inset -2px -2px #878787,1px 1px black;background:#ddd;padding:0 27px 0 9px;border-radius:2px;font-size:14px}
+#hint{font-size:14px;margin-top:13px;color:#333;min-height:17px}.save{margin:17px 0}.folder{display:flex;align-items:center;gap:7px;min-width:0;background:#eee;height:33px;padding:0 8px;text-align:left;border-radius:0;font-weight:normal}.folder span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.folder svg{width:23px;height:23px}.rule{height:2px;background:#aaa;border-bottom:1px solid white;margin:13px 0}.track{padding:2px;height:17px;background:#bcbcbc;margin:9px 0 16px;overflow:hidden}.track div{height:100%;width:0;background:repeating-linear-gradient(115deg,#435daf 0 7px,#6d85d2 7px 12px);box-shadow:inset 1px 1px #8caaff,inset -1px -1px #213378}.running{width:27%!important;animation:slide 1.7s linear infinite alternate}@keyframes slide{to{transform:translateX(270%)}}.primary{outline:3px solid black;outline-offset:2px;margin:4px 5px 4px 7px;min-width:122px}.bottom{margin-top:8px}#note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:bold;font-size:14px}#speed{font-size:13px}#activity{display:flex;align-items:center;gap:5px;padding:4px 0;font-weight:normal;font-size:14px}
+dialog{width:min(560px,93vw);color:black}dialog::backdrop{background:#0002}dialog .title{cursor:default}#inside{margin:12px 14px;line-height:1.5;overflow-wrap:anywhere}#inside pre{user-select:text;font:13px/1.5 monospace;white-space:pre-wrap;overflow:auto;max-height:46vh;padding:10px}dialog footer{display:flex;gap:10px;justify-content:flex-end;padding:8px 14px 14px}input{padding:5px;margin:4px;width:120px}#inside label{display:block;margin:10px 0}#inside input[type=checkbox]{width:auto}
+@media(max-width:800px){main{padding:20px 10px}.desktop{display:none}nav{padding:0 4px}nav button{padding:0 6px}#clock{display:none}.tabs button{min-width:0;padding:5px 10px}#panel{padding:12px}.grid{grid-template-columns:1fr;gap:10px}.bottom{flex-wrap:wrap}.row{gap:7px}button{padding:6px 9px}.sm{font-size:12px}.tabs{padding-left:2px}nav{font-size:14px}#speed{max-width:48%;overflow:hidden}.title{font-size:14px}}
+:root{--desk:#528e8c;--ink:#262688}
+body{background-color:var(--desk)}
+nav button:hover,.chosen,.menu button:hover,.desk:hover span,.desk:focus span{background:var(--ink)!important}
+.track div{background:repeating-linear-gradient(115deg,var(--ink) 0 7px,color-mix(in srgb,var(--ink),white 32%) 7px 12px)}
+#themeBtn{display:flex;gap:8px;align-items:center}
+#themeBtn:before{content:"";display:inline-block;width:15px;height:14px;border:1px solid;box-shadow:1px 1px white;background:conic-gradient(#df6440 25%,#efd348 0 50%,#39977f 0 75%,#476bb2 0)}
+.bottom{flex-wrap:wrap}.bottom button:not(.primary){padding-inline:11px}#activity{padding-left:0}
+#queueBox,#preview{margin-top:14px;border:1px solid #777;box-shadow:1px 1px white;padding:10px}
+#preview{display:flex;align-items:center;gap:12px;background:#eee;font-size:14px;margin:0 0 14px}
+#preview img{width:104px;height:60px;object-fit:cover;border:1px solid}
+#preview b,#preview small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#preview small{font-size:13px;margin-top:5px}
+#items{background:white;overflow:auto;max-height:166px;margin:9px 0}
+.entry{padding:5px 7px;border-bottom:1px solid #ddd;display:flex;align-items:center;gap:7px;font-size:13px}
+.entry span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1}
+.entry button,#preview button{padding:2px 7px}.failed{color:#a00018}
+#queueBox .row{flex-wrap:wrap;gap:7px}#queueBox .row button{padding:5px 9px;font-size:14px}
+#inside .colors{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.colors button{width:34px;height:30px;padding:0;border-radius:1px}
+.colors button[aria-pressed=true]{outline:2px solid;outline-offset:2px}
+#inside input[type=color]{width:58px;height:33px;padding:2px;vertical-align:middle}
+#inside select{appearance:auto;padding:4px}#inside label{font-size:14px}
+dialog{max-height:92vh;overflow:auto}dialog footer{flex-wrap:wrap}
+body.win{background-image:none;font-family:"Microsoft Sans Serif",Tahoma,Arial,sans-serif}
+.win .window,.win dialog{border:1px solid black;border-radius:0;padding:5px;background:var(--ink);box-shadow:2px 2px black,inset 0 0 0 1px #bbb}
+.win .title{height:27px;color:white;background:var(--ink);gap:0;border:1px solid #000}
+.win .title img{margin-right:6px}.win .title .stripe{background:none}
+.win .square{height:25px;width:27px;background:#ccc;color:black;box-shadow:inset 2px 2px white,inset -2px -2px #777;border:0}
+.win .title .square:first-child:after{content:"";position:absolute;inset:10px 5px;border:1px solid black;background:white;box-shadow:1px 1px #444}
+.win .square.zoom{order:2}.win .square:before{inset:8px 6px;border:0;content:"";background:black;clip-path:polygon(0 100%,50% 0,100% 100%)}
+.win .fold:before{transform:rotate(180deg)}
+.win #panel,.win #inside,.win footer{background:#c0c0c0;box-shadow:none;margin:0;border-color:black}
+.win #inside{padding:8px 18px;margin:0}.win #inside pre{margin:0}
+.win nav{border:1px solid #000;border-top:none;background:white;height:27px;box-shadow:none;padding:0 3px;z-index:4}
+.win nav button{font-weight:400}.win nav button:first-letter{text-decoration:underline}
+.win .menu{background:white;padding:1px}
+.win .desk span{background:var(--ink);color:white;font-weight:400}
+.win .tabs{padding:0 0 9px;gap:8px}
+.win .tabs button,.win .tabs button.on{height:32px;border-radius:0;border:1px solid black}
+.win .tabs button.on{background:var(--ink);color:white;box-shadow:inset 2px 2px #111}
+.win .box{border-color:#555;padding:12px}.win .track{background:#fff;height:19px}
+.win .track div{background:var(--ink);box-shadow:none}
+.win select,.win .folder{background:white;font-weight:400;border-radius:0;box-shadow:none}
+.win .pick:after{background:#ccc;top:1px;bottom:1px;right:1px;width:25px;border:0;border-left:1px solid;content:"▼";font-size:13px;display:grid;place-items:center;box-shadow:inset 2px 2px white,inset -2px -2px #777}
+.win .primary{outline:2px solid;outline-offset:0}
+.win button:not(.desk,.flat,nav button,.menu button,.square,.on,.colors button){background:#ccc;border-radius:2px;font-weight:400;box-shadow:inset 2px 2px white,inset -2px -2px #777}
+.win .bottom button:active{color:black}
+body{overflow:visible}nav,.win nav{position:sticky;top:0;z-index:7;height:31px;width:100%;border:0;border-bottom:1px solid black}
+.menu{max-height:calc(100vh - 34px);overflow:auto}
+@media(max-width:450px){nav button,.win nav button{padding:0 3px;font-size:13px}nav,.win nav{padding:0}}
+@media(max-width:600px){nav button{padding:0 4px}#themeBtn:before{display:none}.hdr button{padding:5px}.hdr{font-size:13px}.tabs button{flex:1;padding:4px;gap:3px}.tabs svg{width:16px}.desktop,#activity svg{display:none}.bottom .grow{display:none}.bottom{justify-content:flex-end}.window{max-width:calc(100vw - 22px)}}
+.win .title,.win .tabs button.on,.win .desk span{color:var(--text)}
+nav button:hover,.chosen,.menu button:hover,.desk:hover span,.desk:focus span{color:var(--text)!important}
+#queueBox .row button:disabled{opacity:.76}
+#reminder{font-size:14px;margin:0 0 13px;padding:7px 9px;border:1px solid #777;background:#fffce8;box-shadow:1px 1px white}
+#reminder span{flex:1;overflow-wrap:anywhere}
+#reminder button,#privateBadge{font-size:13px;padding:4px 8px}
+#privateBadge{background:var(--ink);color:var(--text);border:1px solid #111}
+@media(max-width:550px){#privateBadge{font-size:11px;padding:3px}.hdr{flex-wrap:wrap}}
+</style>
+<body>
+<nav><button>File</button><button>Edit</button><button>Transfer</button><button>Tools</button><button>Help</button><div class="grow"></div><button id="themeBtn" data-action="theme">Theme</button><span id="clock"></span></nav>
+<div class="menu" hidden></div>
+<div class="desktop"><button class="desk" data-action="open"><i data-icon="folder"></i><span>Downloads</span></button><button class="desk" data-action="history"><i data-icon="history"></i><span>History</span></button></div>
+<main><section class="window"><div class="title"><button class="square" id="leftControl" aria-label="Quit" title="Quit"></button><div class="stripe"></div><img src="/icon.ico" width="18" height="18" alt="">ReelFetch-gui<div class="stripe"></div><button aria-label="Zoom" class="square zoom"></button><button aria-label="Minimize" title="Minimize" class="square fold"></button></div>
+<div id="panel">
+<div class="row" id="reminder" hidden><span></span><button data-action="releaseInfo">Details…</button></div>
+<div class="row hdr"><i data-icon="globe"></i><label for="links">Media address</label><button id="privateBadge" data-action="private" hidden>Private</button><div class="grow"></div><button data-action="preview">Preview</button><button data-action="paste">Paste</button></div>
+<textarea autocomplete="off" id="links" placeholder="Paste a URL here, or one per line for a batch" spellcheck="false"></textarea><div id="preview" hidden><img alt=""><div class="grow"><b></b><small></small></div><button data-action="dismiss" aria-label="Close preview">×</button></div>
+<div class="tabs"><button class="on" data-tab="Video"><i data-icon="film"></i>Video</button><button data-tab="Audio"><i data-icon="music"></i>Audio</button><button data-tab="Playlist"><i data-icon="stack"></i>Playlist</button></div>
+<div class="box"><div class="grid"><div><label class="label" for="format">Format</label><span class="pick"><select id="format"></select></span></div><div><label class="label" for="quality">Quality</label><span class="pick"><select id="quality"></select></span></div></div><div id="hint"></div></div>
+<div class="row save"><b>Save in</b><button class="folder grow" data-action="open"><i data-icon="folder"></i><span id="folder">Downloads</span></button><button data-action="choose">Change…</button></div>
+<div class="rule"></div>
+<div class="row"><span id="note" class="grow" role="status">Ready</span><span id="speed">0%</span></div>
+<div class="track inset"><div></div></div>
+<div class="row bottom"><button class="flat" id="activity" data-action="activity"><i data-icon="log"></i>Activity</button><div class="grow"></div><button id="qbutton" data-action="queue">Queue (0)</button><button data-action="history">History</button><button id="stop" data-action="stop" disabled>Stop</button><button id="go" class="primary" data-action="start">Download</button></div>
+<div id="queueBox" hidden>
+<div class="row"><b class="grow">Download queue</b><button data-action="add">Add links</button><button data-action="clearq">Clear</button></div>
+<div id="items" class="inset"></div>
+<div class="row"><span class="grow sm" id="counts"></span><button data-action="retry">Retry failed</button><button data-action="pause">Pause after item</button><button data-action="runqueue">Run queue</button></div>
+</div>
+</div></section></main>
+<dialog><div class="title"><div class="stripe"></div><span id="heading"></span><div class="stripe"></div></div><div id="inside"></div><footer></footer></dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],id=s=>document.getElementById(s);
+const key=location.hash.slice(1), win=$('.window'),dialog=$('dialog'),inside=id('inside'),menu=$('.menu'),links=id('links'),format=id('format'),quality=id('quality');
+const icons={
+folder:'<path fill="#65a4d5" d="M2 7H13L16 10H29V26H2Z"/><path fill="#9ed3fa" d="M2 12H30L28 27H3Z"/><path fill="none" stroke="white" d="M4 25V14H28"/><path fill="none" stroke="#537db0" d="M5 26H27L29 14"/>',
+history:'<path fill="#eee" d="M6 3H21L27 9V29H6Z"/><path fill="#ccd" d="M20 3V10H27Z"/><path stroke="#565d94" d="M9 9H17M9 13H24M9 17H23M9 21H23"/><circle fill="#ffe8a2" cx="23" cy="23" r="7"/><path fill="none" d="M23 18V23L26 25"/>',
+globe:'<circle fill="#5285ce" cx="16" cy="16" r="14"/><path fill="#80c660" d="M4 12L9 6L15 5L18 9L13 11L11 15L6 15ZM10 17H17L20 21L14 28L12 22ZM23 7L28 13L27 21L22 18L20 13Z"/><path stroke="white" fill="none" d="M9 7L13 5"/>',
+film:'<path d="M1 5H31V27H1Z" fill="#292934"/><path stroke="white" stroke-dasharray="3 2" stroke-width="2" d="M3 8H30M3 24H30"/><path fill="#97bde0" d="M4 10H28V22H4Z"/><path d="M12 11L21 16L12 21Z" fill="#fff"/>',
+music:'<path fill="#8866c3" stroke-width="1.5" d="M10 9L26 4V22H23V11L13 14V26H10Z"/><ellipse cx="8" cy="25" rx="5" ry="4" fill="#956dd7"/><ellipse cx="21" cy="22" rx="5" ry="4" fill="#956dd7"/>',
+stack:'<path fill="#e5b549" d="M2 4H22V22H2Z"/><path fill="#afd29e" d="M6 8H26V26H6Z"/><path fill="white" d="M10 12H30V30H10Z"/><path stroke="#42527a" stroke-width="2" d="M13 16H26M13 20H26M13 24H26"/>',
+log:'<rect fill="white" x="2" y="4" width="28" height="24"/><path fill="none" stroke="#27498d" stroke-width="2" d="M3 17H9L13 9L18 23L22 15H29"/>'
+};
+all('[data-icon]').forEach(e=>e.innerHTML='<svg class="icon" aria-hidden="true" viewBox="0 0 32 32" width="19" height="19" stroke="#181818" stroke-width="1.3" shape-rendering="crispEdges">'+icons[e.dataset.icon]+'</svg>');
+function time(){id('clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}time();setInterval(time,30000);
+const palettes={
+ mac:[['Lagoon','#528e8c','#262688'],['Graphite','#646975','#343952'],['Iris','#8478a0','#533884'],['Moss','#73865f','#30492a'],['Clay','#ab7562','#853123'],['Sky','#6f92ba','#253e94']],
+ win:[['Ocean','#008080','#000080'],['Midnight','#192043','#000080'],['Plum','#674864','#600051'],['Forest','#135849','#004226'],['Brick','#84392c','#670000'],['Slate','#758391','#222e46']]
+};
+const themeNames={win:'Classic retro',mac:'Platinum-inspired (Mac OS 8 era)'};
+let look={theme:'mac'},placed=false;
+function paint(){
+ const w=look.theme==='win',t=w?'win':'mac',p=look[t]||palettes[t][0].slice(1);
+ document.body.classList.toggle('win',w);
+ const color=/^#[a-f0-9]{6}$/i.test(p[1])?p[1]:'#000080';
+ const [r,g,b]=color.slice(1).match(/../g).map(x=>parseInt(x,16));
+ document.documentElement.style.setProperty('--text',r*.299+g*.587+b*.114>140?'#101010':'#fff');
+ for(const [i,v] of ['--desk','--ink'].entries())document.documentElement.style.setProperty(v,/^#[a-f0-9]{6}$/i.test(p[i])?p[i]:palettes[t][0][i+1]);
+ const left=id('leftControl');
+ left.setAttribute('aria-label',left.title=w?'Minimize to taskbar':'Quit');
+ left.onclick=()=>w?minimize():run('quit');
+ id('themeBtn').title=themeNames[t];
+}
+function place(x,y){
+ const top=$('nav').offsetHeight+3;
+ const left=Math.max(0,Math.min(x,innerWidth-win.offsetWidth));
+ const y0=Math.max(top,Math.min(y,innerHeight-win.offsetHeight-5));
+ win.style.transform='translate('+(left-win.offsetLeft)+'px,'+(y0-win.offsetTop)+'px)';
+}
+function restore(){
+ win.style.transform='';
+ if(!look.pos||innerWidth<800||win.classList.contains('big'))return;
+ if(look.pos.every(Number.isFinite))place(...look.pos);
+}
+async function saveLook(){await api('appearance',{appearance:look});cfg.settings.appearance=structuredClone(look)}
+function themes(){
+ const old=structuredClone(look);let saved=false;
+ confirmAction('Desktop appearance','','Save',async()=>{saved=true;await saveLook();note('Appearance saved')});
+ dialog.addEventListener('close',()=>{if(!saved){look=old;paint()}},{once:true});
+ inside.innerHTML='<label>Theme<select id="theme"></select></label><b>Colors</b><div class="colors"></div><div class="row"><label>Desktop <input type="color" id="desktopColor"></label><label>Accent <input type="color" id="accentColor"></label></div><div class="sm">Each theme remembers its own colors.</div>';
+ options(id('theme'),Object.entries(themeNames),look.theme);
+ function draw(){
+  const t=look.theme,p=look[t]||palettes[t][0].slice(1);
+  id('desktopColor').value=p[0];id('accentColor').value=p[1];
+  const row=$('.colors');row.replaceChildren();
+  for(const [label,d,a] of palettes[t]){
+   const b=document.createElement('button');b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',d===p[0]&&a===p[1]);b.style.background='linear-gradient(135deg,'+d+' 55%,'+a+' 55%)';b.onclick=()=>{look[t]=[d,a];draw()};row.append(b)
+  }
+  paint();
+ }
+ id('theme').onchange=e=>{look.theme=e.target.value;draw()};
+ for(const n of ['desktopColor','accentColor'])id(n).oninput=()=>{look[look.theme]=[id('desktopColor').value,id('accentColor').value];draw()};
+ draw();
+}
+function drawQueue(){
+ const q=cfg.queue,f=q.filter(x=>x.failed).length;
+ id('qbutton').textContent='Queue ('+q.length+')';id('qbutton').title=f+' failed';id('qbutton').classList.toggle('failed',!!f);
+ id('counts').textContent=(q.length-f)+' pending • '+f+' failed';
+ const list=id('items');list.replaceChildren();
+ if(!q.length)list.innerHTML='<div class="entry">Paste links above, select a format, then choose Add links.</div>';
+ q.forEach((x,i)=>{
+  const row=document.createElement('div');row.className='entry'+(x.failed?' failed':'');
+  const label=document.createElement('span');label.title=x.url;
+  label.textContent=(i+1)+'. '+(x.failed?'Failed • ':'')+x.mode+(x.original&&!x.mode.startsWith('mp3')?' (original)':'')+' • '+x.url;row.append(label);
+  for(const [symbol,name,j] of [['↑','Move up',i-1],['↓','Move down',i+1],['×','Remove',null]]){
+   const b=document.createElement('button');b.textContent=symbol;b.title=name;b.setAttribute('aria-label',name+' '+(i+1));b.disabled=busy||j!==null&&(j<0||j>=q.length);
+   b.onclick=()=>{const a=q.slice();a.splice(i,1);if(j!==null)a.splice(j,0,x);saveQ(a).catch(error)};row.append(b)
+  }
+  list.append(row)
+ });
+ for(const [k,disabled] of Object.entries({retry:busy||!f,runqueue:busy||q.length===f,clearq:busy||!q.length,pause:!busy||!['runqueue','retry'].includes(current),add:busy}))$('#queueBox [data-action='+k+']').disabled=disabled;
+}
+async function saveQ(items){await api('queue',{items});cfg.queue=items;drawQueue()}
+async function addLinks(){
+ const q=cfg.queue.slice(),m=quality.value==='custom'?String(custom):quality.value;
+ const original=tab!=='Audio'&&format.value==='original';
+ const urls=links.value.trim().split(/\s+/);
+ if(!links.value.trim())return note('Enter a media address first.');
+ for(const url of urls)if(!q.some(x=>x.url===url&&x.mode===m&&x.original===original))q.push({url,mode:m,original,failed:false});
+ const added=q.length-cfg.queue.length;
+ await saveQ(q);links.value='';id('preview').hidden=true;id('queueBox').hidden=false;note(added?added+' added to queue':'Already queued');
+}
+function showPreview(p){
+ const image=$('#preview img');image.hidden=true;image.removeAttribute('src');
+ if(p.image){image.onload=()=>image.hidden=false;image.src=p.image}
+ $('#preview b').textContent=p.title||'Untitled';
+ $('#preview small').textContent=[p.author,p.duration,p.resolution,p.size?'~'+(p.size/1048576).toFixed(1)+' MiB (source)':'Size unknown'].filter(Boolean).join(' • ');
+ id('preview').hidden=false
+}
+let current='';
+
+let cfg,tab='Video',busy=false,closed=false,working=false,last={},activity='',mode='best',audio='mp3',bitrate='mp3',savedUrl='';
+async function api(action,body={}){
+ const r=await fetch('/api',{method:'POST',headers:{'X-ReelFetch':key,'Content-Type':'application/json'},body:JSON.stringify({action,...body})});
+ const data=await r.json();if(data.problem)throw Error(data.problem);return data;
+}
+function note(t){id('note').title=id('note').textContent=t}
+function error(e){note(e.message||String(e))}
+function modal(title,text,buttons=[],pre=false){
+ id('heading').textContent=title;inside.replaceChildren();
+ const box=document.createElement(pre?'pre':'div');box.textContent=text;inside.append(box);
+ const f=$('dialog footer');f.replaceChildren();
+ for(const [label,fn] of [...buttons,['OK',null]]){
+  const b=document.createElement('button');b.textContent=label;
+  if(!fn)b.className='primary';b.onclick=()=>{dialog.close();if(fn)Promise.resolve(fn()).catch(error)};f.append(b)
+ }
+ if(!dialog.open)dialog.showModal();
+}
+function confirmAction(title,msg,yes,fn){modal(title,msg,[[yes,fn]]);$('dialog footer').lastChild.textContent='Cancel'}
+function options(el,items,current){el.replaceChildren(...items.map(([v,t])=>new Option(t,v,false,v===current)));el.disabled=items.length===1}
+function selectTab(t){
+ tab=t;all('[data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab===tab);b.setAttribute('aria-pressed',b.dataset.tab===tab)});
+ const a=tab==='Audio',list=tab==='Playlist';
+ options(format,a?[['mp3','MP3'],['m4a','M4A'],['flac','FLAC'],['wav','WAV'],['opus','Opus']]:[['compat','MP4 • H.264 + AAC'],['original','Original format']],a?audio:cfg.settings.original?'original':'compat');
+ options(quality,a?(audio==='mp3'?[['mp3','Best available'],['mp3-320','320 kbps'],['mp3-192','192 kbps'],['mp3-128','128 kbps'],['mp3-96','96 kbps mono • PA'],['mp3-64','64 kbps mono • Speech']]:[[audio,'Best available']]):list?[['list','Entire playlist']]:[['best','Best available'],['2160','4K / 2160p'],['1440','1440p'],['1080','1080p'],['720','720p'],['480','480p'],['custom','Custom height…']],a?bitrate:mode);
+ hint();
+}
+function hint(){
+ id('hint').textContent=tab==='Audio'?(quality.value==='mp3-64'?'Speech • Mono, 44.1 kHz • About 0.48 MB per minute':quality.value==='mp3-96'?'PA speakers • Mono, 44.1 kHz • About 0.72 MB per minute':audio==='mp3'?'Audio only • '+quality.selectedOptions[0].text+' MP3':'Audio only • '+format.selectedOptions[0].text):format.value==='original'?'Original quality • Keep the source codecs and frame rate.':(quality.value==='best'||tab==='Playlist'?'Compatibility • Up to 1080p at 30 fps':'Compatibility • Up to '+(quality.value==='custom'?custom:quality.value)+'p at 30 fps');
+}
+let custom=480;
+format.onchange=()=>{if(tab==='Audio'){audio=format.value;selectTab(tab)}else{cfg.settings.original=format.value==='original';hint()}};
+quality.onchange=()=>{if(tab==='Audio')bitrate=quality.value;else if(tab==='Video'){
+ if(quality.value==='custom'){let v=prompt('Maximum video height in pixels',custom);if(!v||!/^\d+$/.test(v)||+v<1||+v>16384){quality.value=mode;return}custom=+v}
+ mode=quality.value;
+}hint()};
+async function config(){cfg=await api('config');
+ id('privateBadge').hidden=!cfg.private;
+ menus[0][3][0]=cfg.private?'Exit private mode…':'Private mode…';
+ $('#queueBox b').textContent=cfg.private?'Private queue • temporary':'Download queue';
+ if(cfg.private)id('reminder').hidden=true;
+ if(cfg.win)watchUpdates();
+ look=structuredClone(cfg.settings.appearance||{theme:'mac'});paint();drawQueue();if(!placed){restore();placed=true}id('folder').textContent=id('folder').title=cfg.folder;selectTab(tab)}
+function lock(b){busy=b;drawQueue();$('[data-action=preview]').disabled=b;id('go').disabled=b;id('stop').disabled=!b;links.readOnly=b;all('[data-tab],[data-action=choose],[data-action=paste]').forEach(e=>e.disabled=b);if(b){format.disabled=quality.disabled=true}else selectTab(tab)}
+function status(v){
+ last=v;activity=v.log||'';note(v.note);id('speed').textContent=v.speed||v.percent+'%';
+ const fill=$('.track div');fill.style.width=v.percent+'%';fill.classList.toggle('running',v.busy&&!v.percent);
+ if(dialog.open&&id('heading').textContent==='Activity')inside.firstChild.textContent=activity||v.note;
+}
+async function start(action){
+ if(busy||working)return;
+ let m=quality.value==='custom'?String(custom):quality.value;
+ if(action==='formats'||action==='info')m=action;
+ const urls=links.value.trim(),download=action==='start';
+ if(download||action==='preview'||action==='formats'||action==='info'){
+  if(!urls){links.focus();note('Enter a media address first.');return}
+  if(!urls.split(/\s+/).every(u=>/^https?:\/\//i.test(u))){note('Each address must start with http:// or https://');return}
+  if(action!=='preview')action='start';
+ }
+ working=true;current=action;lock(true);if(urls)savedUrl=urls;
+ note('Working…');
+ try{
+  if(download&&tab!=='Audio')await api('preferences',{...cfg.settings,history:undefined,saved:undefined});
+  await api(action,{mode:m,urls});
+  let v;do{await new Promise(r=>setTimeout(r,300));v=await api('status');status(v)}while(v.busy);
+  await config();
+  if(v.preview)showPreview(v.preview);
+  if(download&&!v.error){links.value='';id('preview').hidden=true}
+
+  if(!v.error&&(!download&&action==='start'||action==='tools'))modal('Activity',activity.trim()||v.note,[],true)
+ }finally{working=false;lock(false)}
+}
+async function act(k){
+ hide();
+ if(k==='activity'){const text=[last.note,activity].filter(Boolean).join('\n')||'No transfers yet.';return modal('Activity',text,[[last.error?'Copy Error':'Copy',()=>navigator.clipboard.writeText(text)]],true)}
+ if(k==='dismiss'){id('preview').hidden=true;return}
+ if(k==='queue'){id('queueBox').hidden=!id('queueBox').hidden;return}
+ if(k==='pause'){await api('pause');$('#queueBox [data-action=pause]').disabled=true;note('Pausing after this item');return}
+ if(k==='stop'){if(busy)await api('cancel');return}
+ if(k==='about')return modal('About ReelFetch','ReelFetch-gui  '+cfg.version+'  •  Windows x64. A portable media downloader powered by yt-dlp and FFmpeg.');
+ if(k==='help')return modal('ReelFetch Help','Enter downloads the current selection. Shift+Enter adds a line for a batch. Choose Audio → MP3 → 96 kbps mono for PA speakers. Esc closes a dialog or clears the address. Use Stop to cancel a transfer. Ctrl+J shows the queue. Ctrl+K adds links. Ctrl+L selects the address. Ctrl+, opens Preferences. File → Private mode keeps the queue in memory and disables history. Tools → Check for Updates checks versions only. File → Quit ends the local session.');
+ if(k==='open'){await api('open');return}
+ if(busy){note('Stop the transfer before changing settings.');return}
+ if(k==='private'){
+  const on=!cfg.private;
+  return confirmAction(on?'Private mode':'Leave private mode',on?'History will stay off. Queue and settings changes will last only for this private session. Downloaded files stay on disk.':'Discard the private queue and temporary preferences? Your normal queue and settings will return.',on?'Start private':'Leave',async()=>{
+    await api('private',{on});
+    links.value=savedUrl=activity='';last={};id('preview').hidden=true;$('#preview img').removeAttribute('src');$('#preview b').textContent=$('#preview small').textContent='';
+    id('queueBox').hidden=true;id('reminder').hidden=true;id('speed').textContent='0%';$('.track div').style.width='0%';
+    tab='Video';mode='best';audio=bitrate='mp3';win.style.transform='';placed=false;
+    inside.replaceChildren();await config();note(on?'Private • History off':'Ready');
+  })
+ }
+ if(k==='releases'||k==='releaseInfo'){
+   if(!cfg.win)return note('Online tool checks are available in the Windows build.');
+   if(k==='releases'){note('Checking release versions…');await api('check-releases')}
+   const v=await watchUpdates(true);
+   if(!v)return;
+   note(v.notice||'Version check finished');
+   return modal('Tool versions',v.details||'No release information available.',[['Install or update…',()=>act('install')]],true)
+ }
+ if(k==='theme')return themes();
+ if(k==='add')return addLinks();
+ if(k==='clearq')return confirmAction('Clear queue','Remove pending and failed links? Downloads stay on disk.','Clear',()=>saveQ([]));
+ if(k==='paste'){id('preview').hidden=true;links.focus();try{links.setRangeText(await navigator.clipboard.readText(),links.selectionStart,links.selectionEnd,'end')}catch{note('Press Ctrl+V to paste into the address box.')}return}
+ if(k==='clear'){id('preview').hidden=true;links.value='';links.focus();return}
+ if(k==='select'){links.select();return}
+ if(k==='again'){id('preview').hidden=true;links.value=savedUrl;links.focus();return}
+ if(k==='history'&&cfg.private)return note('Private mode • History is off.');
+ if(k==='history'){let data=await api('config');return modal('History',data.settings.history.join('\n')||'No completed downloads.',[['Clear History',()=>act('erase')]],true)}
+ if(k==='erase'&&cfg.private)return note('Your normal history is hidden in private mode.');
+ if(k==='erase'||k==='reset')return confirmAction('ReelFetch',k==='erase'?'Clear download history? Your files will stay.':'Reset all settings and the save folder? History and downloads will stay.',k==='erase'?'Clear':'Reset',async()=>{await api(k==='erase'?'clear':'reset');await config();note('Done')});
+ if(k==='prefs'){
+  const s=cfg.settings;
+  confirmAction('Preferences','', 'Save',async()=>{
+   const data={tags:id('tags').checked,normalize:id('normal').checked,no_checks:!id('weekly').checked,quiet:id('quiet').checked,embed:id('embed').checked,naming:id('naming').value,original:id('orig').checked,rate:Number(id('rate').value),subs:id('subs').value};
+   await api('preferences',data);await config();if(cfg.settings.no_checks)id('reminder').hidden=true;else if(cfg.win)watchUpdates();note('Preferences saved')
+  });
+  inside.innerHTML='<label><input id="orig" type="checkbox">Keep original video format</label><label>Speed limit <input type="number" min="0" id="rate"> KiB/s (0 = unlimited)</label><label>Subtitle languages <input id="subs" placeholder="en,ms"> Leave blank to disable</label><label><input type="checkbox" id="embed"> Embed available subtitles</label><label><input type="checkbox" id="tags"> Embed metadata and supported audio artwork</label><label><input type="checkbox" id="normal"> Normalize MP3 loudness (−16 LUFS target)</label><label>Filenames<select id="naming"><option value="">Title + quality</option><option value="artist">Artist + title + quality</option><option value="title">Title only</option></select></label><label><input type="checkbox" id="quiet"> Disable background taskbar flashes</label><label><input type="checkbox" id="weekly"> Check for tool updates weekly on Windows</label>';
+  id('tags').checked=!!s.tags;id('normal').checked=!!s.normalize;id('embed').checked=!!s.embed;id('quiet').checked=!!s.quiet;id('weekly').checked=!s.no_checks;id('naming').value=s.naming||'';
+  id('rate').value=s.rate;id('subs').value=s.subs;id('orig').checked=!!s.original;return;
+ }
+ if(k==='install')return confirmAction('Update tools','Install or update yt-dlp, Deno and FFmpeg Essentials in the portable tools folder?','Install',()=>start('install'));
+ if(k==='quit'){await api('close');closed=true;window.close();document.body.textContent='ReelFetch has closed. You can close this tab.';return}
+ await start(k)
+}
+function run(k){act(k).catch(error)}
+const menus=[[['Open Downloads','open'],['Change Folder…','choose'],['History…','history'],['Private mode…','private'],['Quit','quit']],[['Paste','paste'],['Select All','select'],['Clear Address','clear'],['Restore Last URL','again'],['Preferences…','prefs'],['Desktop appearance…','theme']],[['Download','start'],['Preview','preview'],['Add to queue','add'],['Show / hide queue','queue'],['Stop','stop'],['Video Info…','info'],['Available Formats…','formats'],['Activity…','activity']],[['Check Tools…','tools'],['Check for Updates…','releases'],['Install or Update…','install'],['Clear History…','erase'],['Reset Settings…','reset']],[['ReelFetch Help','help'],['About ReelFetch','about']]];
+function hide(){menu.hidden=true;all('.chosen').forEach(e=>e.classList.remove('chosen'))}
+all('nav button:not(#themeBtn)').forEach((b,i)=>b.onclick=()=>{
+ const open=b.classList.contains('chosen');hide();if(open)return;b.classList.add('chosen');menu.hidden=false;menu.replaceChildren();
+ for(let [t,k] of menus[i]){let e=document.createElement('button');e.textContent=t;e.onclick=()=>run(k);menu.append(e)}
+ menu.style.left=Math.min(b.getBoundingClientRect().left,innerWidth-menu.offsetWidth-4)+'px';menu.style.top=b.getBoundingClientRect().bottom+'px'
+});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('nav,.menu'))hide()});
+all('[data-action]').forEach(e=>e.onclick=()=>run(e.dataset.action));all('[data-tab]').forEach(e=>e.onclick=()=>selectTab(e.dataset.tab));
+async function minimize(){
+ hide();
+ try{
+  if((await api('minimize')).minimized)return;
+  note('Use the minimize button on the outer Windows title bar.');
+ }catch(e){error(e)}
+}
+$('.fold').onclick=minimize;
+$('.zoom').onclick=()=>{win.classList.toggle('big');restore()};
+const title=$('.window .title');
+title.ondblclick=e=>{if(!e.target.closest('button'))$('.zoom').click()};
+title.onpointerdown=e=>{
+ if(e.target.closest('button')||innerWidth<800||e.button!==0||win.classList.contains('big'))return;
+ const a=win.getBoundingClientRect(),x=e.clientX,y=e.clientY;
+ let moved=false;
+ title.setPointerCapture(e.pointerId);
+ title.onpointermove=t=>{
+  if(!moved&&Math.hypot(t.clientX-x,t.clientY-y)<4)return;
+  moved=true;place(a.left+t.clientX-x,a.top+t.clientY-y);
+ };
+ title.onlostpointercapture=()=>{
+  title.onpointermove=null;
+  if(moved&&!busy){const rect=win.getBoundingClientRect();look.pos=[rect.left,rect.top];saveLook().catch(error)}
+ };
+};
+window.onresize=()=>{hide();restore()};
+new ResizeObserver(()=>{if(!title.onpointermove)restore()}).observe(win);
+window.addEventListener('pageshow',restore);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)restore()});
+links.oninput=()=>id('preview').hidden=true;
+id('items').oncontextmenu=e=>{const row=e.target.closest('.entry');if(!row||busy)return;e.preventDefault();const i=[...id('items').children].indexOf(row),x=cfg.queue[i];if(!x)return;modal('Queue item',x.url,[['Copy URL',()=>navigator.clipboard.writeText(x.url)],['Remove',()=>saveQ(cfg.queue.filter((_,n)=>i!==n))]])};
+document.onkeydown=e=>{if(dialog.open)return;if(e.ctrlKey&&['j','k',',','l'].includes(e.key.toLowerCase())){e.preventDefault();if(e.key==='l'){links.focus();links.select()}else run(({j:'queue',k:'add',',':'prefs'})[e.key.toLowerCase()]);return}if(e.key==='Escape'){if(!menu.hidden)hide();else if(!busy)run('clear')}if(e.key==='Enter'&&!e.shiftKey&&e.target===links){e.preventDefault();run('start')}};
+let watchId=0;
+async function watchUpdates(manual=false){
+ const ticket=++watchId;
+ try{
+  while(!closed&&ticket===watchId){
+   const v=await api('releases');
+   if(ticket!==watchId)return;
+   if(!v.running){
+    id('reminder').hidden=!v.notice||cfg.private;
+    $('#reminder span').textContent=v.notice||'';
+    return v
+   }
+   await new Promise(r=>setTimeout(r,650))
+  }
+ }catch(e){if(manual)error(e)}
+}
+// A streaming connection stays open even when Windows throttles background timers.
+async function presence(){
+ while(!closed){
+  try{
+   const res=await fetch('/presence',{method:'POST',headers:{'X-ReelFetch':key}});
+   const reader=res.body.getReader();
+   while(!(await reader.read()).done){}
+  }catch{}
+  if(closed)return;
+  await new Promise(r=>setTimeout(r,1000));
+  try{await api('status')}catch{if(!closed)note('Session ended. Reopen ReelFetch-gui.');return}
+ }
+}
+async function reconnect(){
+ let v=await api('status');
+ if(!v.busy){if(v.action)status(v);return}
+ current=v.action;working=true;lock(true);
+ try{
+  do{status(v);await new Promise(r=>setTimeout(r,350));v=await api('status')}while(v.busy);
+  status(v);await config()
+ }finally{working=false;lock(false)}
+}
+(async()=>{try{await config();presence();links.focus();
+ const resume=reconnect().catch(error);
+ if(cfg.win){
+  document.title='ReelFetch-gui ['+cfg.pid+']';
+  for(let n=0;n<6;n++){await new Promise(r=>setTimeout(r,120));if((await api('bind')).found)break}
+  document.title='ReelFetch-gui';
+  await resume;
+  if((await api('first')).ask){confirmAction('Set up ReelFetch','Some portable tools are missing. Download missing tools now, or put yt-dlp.exe, deno.exe, ffmpeg.exe and ffprobe.exe in the tools folder manually.','Download now',()=>start('missing'));$('dialog footer').lastChild.textContent='Manual setup'}
+ }
+ if(cfg.win)setInterval(async()=>{if(!closed&&!busy&&!cfg.private&&!cfg.settings.no_checks){try{await api('periodic');watchUpdates()}catch{}}},3600000)}catch(e){note('Reopen ReelFetch-gui to start a new session.')}})()
+</script></body></html>

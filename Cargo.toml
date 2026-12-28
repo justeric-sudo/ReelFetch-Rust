@@ -1,0 +1,38 @@
+[package]
+name = "ReelFetch"
+version = "0.9.7"
+license = "MIT"
+description = "Portable audio and video downloader with a Rust terminal and retro GUI"
+repository = "https://github.com/justeric-sudo/ReelFetch-Rust"
+publish = false
+edition = "2021"
+
+[dependencies]
+getrandom = "0.2.17"
+crossterm = { version = "=0.29.0", default-features = false, features = ["events", "windows", "bracketed-paste"] }
+sevenz-rust2 = { version = "=0.19.0", default-features = false }
+ctrlc = "3.4"
+libc = "0.2"
+ureq = "=2.12.1"
+serde_json = "1"
+url = "2"
+serde = { version="1", features=["derive"] }
+sha2 = "0.10"
+zip = { version="=2.4.2", default-features=false, features=["deflate"] }
+
+[profile.release]
+strip = true
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+
+[target.'cfg(windows)'.dependencies]
+rfd = { version = "=0.15.4", default-features = false }
+
+[[bin]]
+name = "ReelFetch-gui"
+path = "src/desktop.rs"
+
+[[bin]]
+name = "ReelFetch-terminal"
+path = "src/main.rs"
