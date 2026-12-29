@@ -365,7 +365,33 @@ window.addEventListener('pageshow',restore);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)restore()});
 links.oninput=()=>id('preview').hidden=true;
 id('items').oncontextmenu=e=>{const row=e.target.closest('.entry');if(!row||busy)return;e.preventDefault();const i=[...id('items').children].indexOf(row),x=cfg.queue[i];if(!x)return;modal('Queue item',x.url,[['Copy URL',()=>navigator.clipboard.writeText(x.url)],['Remove',()=>saveQ(cfg.queue.filter((_,n)=>i!==n))]])};
-document.onkeydown=e=>{if(dialog.open)return;if(e.ctrlKey&&['j','k',',','l'].includes(e.key.toLowerCase())){e.preventDefault();if(e.key==='l'){links.focus();links.select()}else run(({j:'queue',k:'add',',':'prefs'})[e.key.toLowerCase()]);return}if(e.key==='Escape'){if(!menu.hidden)hide();else if(!busy)run('clear')}if(e.key==='Enter'&&!e.shiftKey&&e.target===links){e.preventDefault();run('start')}};
+let returnedToWindow=false;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)returnedToWindow=true});
+async function developerTest(){
+ if(busy||dialog.open)return;
+ hide();
+ const {report}=await api('dev-test');
+ if(dialog.open||busy)return;
+ const bar=$('nav').getBoundingClientRect();
+ const lines=[report,'Local GUI connection: PASS',
+  'Theme: '+(document.body.classList.contains('win')?'Classic retro':'Platinum-inspired'),
+  'Viewport: '+innerWidth+' × '+innerHeight+' | Pixel ratio: '+devicePixelRatio,
+  'Menu bar in view: '+(bar.width>0&&bar.height>0&&bar.top>=0&&bar.bottom<=innerHeight?'PASS':'CHECK'),
+  'Window previously hidden: '+(returnedToWindow?'Yes':'No')];
+ const text=lines.join('\n');
+ modal('Developer tests',text,[['Run again',developerTest],['Copy report',async()=>{
+  try{await navigator.clipboard.writeText(text);note('Report copied')}
+  catch{modal('Select and copy the report',text,[],true)}
+ }]],true);
+}
+document.onkeydown=e=>{if(dialog.open)return;
+ if(e.ctrlKey&&e.shiftKey&&!e.altKey&&e.key==='F8'){
+  e.preventDefault();
+  if(busy)note('Run developer tests when idle.');
+  else if(!e.repeat)developerTest().catch(error);
+  return;
+ }
+ if(e.ctrlKey&&['j','k',',','l'].includes(e.key.toLowerCase())){e.preventDefault();if(e.key==='l'){links.focus();links.select()}else run(({j:'queue',k:'add',',':'prefs'})[e.key.toLowerCase()]);return}if(e.key==='Escape'){if(!menu.hidden)hide();else if(!busy)run('clear')}if(e.key==='Enter'&&!e.shiftKey&&e.target===links){e.preventDefault();run('start')}};
 let watchId=0;
 async function watchUpdates(manual=false){
  const ticket=++watchId;

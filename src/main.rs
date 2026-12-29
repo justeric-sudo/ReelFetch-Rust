@@ -1,5 +1,6 @@
 mod compat;
 mod diagnostics;
+mod developer;
 mod folder;
 mod gui;
 mod input;
@@ -317,6 +318,11 @@ fn app() -> Result<()> {
     if args.first().is_some_and(|x| x == "--private") {
         session::set(true);
         args.remove(0);
+    }
+    if !gui::enabled() && args == ["--dev-test"] {
+        setup::prepare()?;
+        println!("{}", developer::report());
+        return Ok(());
     }
     let _lock = match session::start(){
         Ok(file)=>file,

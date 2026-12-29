@@ -20,3 +20,22 @@ try {
 } finally {
     Remove-Item -LiteralPath $testDir -Recurse -Force
 }
+
+# Run in a fresh folder to avoid reading any existing user profile.
+$probeDir = Join-Path ([IO.Path]::GetTempPath()) ("ReelFetch probe " + [Guid]::NewGuid())
+New-Item -ItemType Directory -Path $probeDir | Out-Null
+try {
+    Copy-Item (Join-Path $BinDir 'ReelFetch-terminal.exe') $probeDir
+    $exe = Join-Path $probeDir 'ReelFetch-terminal.exe'
+    $report = (& $exe --dev-test) -join ' '
+    if ($LASTEXITCODE -ne 0 -or !$report.Contains('write/read/delete: PASS') -or $report.Contains($probeDir)) {
+        throw 'Developer test failed'
+    }
+    if (Get-ChildItem -Force -File -Recurse (Join-Path $probeDir 'data')) { throw 'Unexpected diagnostic data' }
+    $report = (& $exe --private --dev-test) -join ' '
+    if ($LASTEXITCODE -ne 0 -or !$report.Contains('Settings parse: SKIP (private)')) {
+        throw 'Private developer test failed'
+    }
+} finally {
+    Remove-Item -LiteralPath $probeDir -Recurse -Force
+}

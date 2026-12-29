@@ -283,6 +283,11 @@ pub fn menu() -> Result<()> {
             return Ok(());
         }
         live::reset();
+        if key == "dev" {
+            println!("{}", developer::report());
+            let _ = prompt("Press Enter to return");
+            continue;
+        }
         if key == "w" {
             if session::private()
                 && !queue::load()?.is_empty()

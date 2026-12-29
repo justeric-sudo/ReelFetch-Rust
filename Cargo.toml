@@ -1,6 +1,6 @@
 [package]
 name = "ReelFetch"
-version = "0.9.7"
+version = "0.9.8"
 license = "MIT"
 description = "Portable audio and video downloader with a Rust terminal and retro GUI"
 repository = "https://github.com/justeric-sudo/ReelFetch-Rust"

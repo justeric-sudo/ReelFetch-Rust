@@ -1,6 +1,6 @@
 # Windows release and signing policy
 
-ReelFetch 0.9.7 is unsigned. The project has no approved signing provider. A Git commit signature or SHA-256 digest alone cannot establish the publisher of a Windows executable.
+ReelFetch 0.9.8 is unsigned. The project has no approved signing provider. A Git commit signature or SHA-256 digest alone cannot establish the publisher of a Windows executable.
 
 ## Release procedure
 

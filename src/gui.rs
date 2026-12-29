@@ -200,6 +200,7 @@ fn api(data: Value, quit: &mut bool) -> Result<Value> {
         return Err("Please wait for the current task.".into());
     }
     match action.as_str() {
+        "dev-test" => return Ok(json!({"report":developer::report()})),
         "close" => *quit = true,
         "periodic" => {
             updates::check(false);
