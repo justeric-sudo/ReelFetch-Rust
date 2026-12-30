@@ -33,7 +33,7 @@ jobs:
           if-no-files-found: error
   release:
     needs: test
-    if: github.event_name == 'push' && github.repository == 'justeric-sudo/ReelFetch-Rust' && github.event.head_commit.message == 'Release ReelFetch v0.9.7'
+    if: github.event_name == 'push' && github.repository == 'justeric-sudo/ReelFetch-Rust' && github.event.head_commit.message == 'Release ReelFetch v0.9.8'
     runs-on: windows-2022
     permissions:
       contents: write
@@ -46,8 +46,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          $files = @('ReelFetch-0.9.7-Source.zip','ReelFetch-0.9.7-Windows-x64-Portable.zip')
-          $notes = @("Unsigned Windows x64 build. Includes both editions. Tools are installed separately. Weekly reminders are optional. Failed tool replacements roll back.","","SHA-256","")
+          $files = @('ReelFetch-0.9.8-Source.zip','ReelFetch-0.9.8-Windows-x64-Portable.zip')
+          $notes = @(
+            'ReelFetch is a portable Windows x64 audio and video downloader. The Portable ZIP contains both the graphical and terminal editions. Install external tools separately.',
+            '',
+            '**Unsigned release.** The SignPath Foundation application is pending. Windows may block the executables.',
+            '',
+            '[Code signing policy](https://github.com/justeric-sudo/ReelFetch-Rust/blob/main/docs/SIGNING.md) · [Privacy policy](https://github.com/justeric-sudo/ReelFetch-Rust/blob/main/docs/PRIVACY.md)',
+            '',
+            '### New in 0.9.8',
+            '',
+            'Run local diagnostics with **Ctrl+Shift+F8** in the idle GUI or type **dev** at the terminal menu. For a standalone report run `ReelFetch-terminal.exe --dev-test`. Reports omit personal paths and media URLs.',
+            '',
+            '### SHA-256',
+            ''
+          )
           foreach ($file in $files) { $notes += "    $((Get-FileHash $file).Hash)  $file" }
           $notes | Set-Content notes.txt
-          gh release create v0.9.7 @files --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "ReelFetch 0.9.7" --notes-file notes.txt
+          gh release create v0.9.8 @files --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "ReelFetch 0.9.8" --notes-file notes.txt

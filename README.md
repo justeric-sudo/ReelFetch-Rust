@@ -2,7 +2,7 @@
 
 Portable audio and video downloader for Windows 10 and 11 x64. ReelFetch uses Rust for the interface, queue and download management. It calls yt-dlp for site support and FFmpeg for media processing.
 
-**0.9.8 is unsigned.** Windows may block these executables. Keep security protections enabled. See the [signing policy](docs/SIGNING.md) for verification and release details.
+**0.9.8 is unsigned.** Windows may block these executables. Keep security protections enabled. Our SignPath Foundation application is pending. See [Code signing policy](docs/SIGNING.md) for verification and release details.
 
 ## Get started
 
